@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>L'Aventura Matemàtica de la Gema i l'Oscar</title>
+    <title>L'Aventura Futbolística Matemàtica de 6è</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;700&display=swap');
@@ -12,7 +12,7 @@
             font-family: 'Nunito', sans-serif;
             overflow: hidden;
             touch-action: none;
-            background-color: #2d3748;
+            background-color: #1a202c;
             user-select: none;
         }
 
@@ -21,13 +21,12 @@
         }
 
         #game-canvas {
-            background: linear-gradient(to bottom, #87CEEB, #E0F7FA);
+            background: linear-gradient(to bottom, #60A5FA 0%, #93C5FD 50%, #34D399 50%, #059669 100%);
             box-shadow: 0 10px 25px rgba(0,0,0,0.5);
-            image-rendering: pixelated;
         }
 
         .modal-backdrop {
-            background-color: rgba(0, 0, 0, 0.7);
+            background-color: rgba(0, 0, 0, 0.85);
             backdrop-filter: blur(4px);
         }
         
@@ -45,67 +44,60 @@
             cursor: pointer;
         }
 
-        /* Efecte ros pel menú */
         .blonde-glow {
             text-shadow: 0 0 15px #FDE047, 0 0 5px #FDE047;
         }
 
         .btn-retro {
-            box-shadow: 0 4px 0 #b91c1c;
+            box-shadow: 0 4px 0 #1e3a8a;
             transition: all 0.1s;
         }
         .btn-retro:active {
-            box-shadow: 0 0 0 #b91c1c;
-            transform: translateY(4px);
-        }
-        .btn-retro-green {
-            box-shadow: 0 4px 0 #047857;
-        }
-        .btn-retro-green:active {
-            box-shadow: 0 0 0 #047857;
+            box-shadow: 0 0 0 #1e3a8a;
             transform: translateY(4px);
         }
 
+        .leaderboard-row:nth-child(even) {
+            background-color: rgba(255, 255, 255, 0.1);
+        }
+
         .hidden { display: none !important; }
+        
+        .loader {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #3498db;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            animation: spin 2s linear infinite;
+            display: inline-block;
+        }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
     </style>
 </head>
-<body class="h-screen w-screen flex items-center justify-center bg-gray-800">
+<body class="h-screen w-screen flex items-center justify-center bg-gray-900">
 
     <!-- UI Container -->
     <div id="ui-layer" class="absolute inset-0 pointer-events-none flex flex-col justify-between p-4 z-10">
         <!-- HUD -->
         <div id="hud" class="hidden flex flex-wrap justify-between items-start w-full max-w-5xl mx-auto text-white drop-shadow-md gap-2">
-            
-            <!-- Char & Shield Status -->
-            <div class="bg-blue-600 border-4 border-blue-800 rounded-xl p-2 px-4 flex flex-col items-center min-w-[90px]">
-                <p class="text-xs uppercase font-bold text-blue-200">Heroi</p>
+            <div class="bg-blue-600 border-4 border-white rounded-xl p-2 px-4 flex flex-col items-center min-w-[90px]">
+                <p class="text-xs uppercase font-bold text-blue-200">Jugador/a</p>
                 <div class="flex items-center gap-2">
-                    <span id="hud-char-name" class="text-xl font-bold pixel-font">GEMA</span>
-                    <span id="hud-shield" class="text-2xl hidden">🛡️</span>
+                    <span id="hud-char-name" class="text-xl font-bold pixel-font">LLUISA</span>
+                    <span id="hud-powerup" class="text-2xl hidden animate-pulse" title="Pilota d'Or">⚽✨</span>
                 </div>
             </div>
-
-            <!-- High Score (HUD) -->
-            <div class="bg-purple-600 border-4 border-purple-800 rounded-xl p-2 px-4 flex flex-col items-center min-w-[90px]">
-                <p class="text-xs uppercase font-bold text-purple-200">Rècord</p>
-                <p id="hud-highscore" class="text-xl font-bold pixel-font text-purple-100">0</p>
-            </div>
-
-            <!-- Score -->
-            <div class="bg-yellow-500 border-4 border-yellow-700 rounded-xl p-2 px-4 flex flex-col items-center min-w-[90px]">
+            <div class="bg-yellow-500 border-4 border-white rounded-xl p-2 px-4 flex flex-col items-center min-w-[90px]">
                 <p class="text-xs uppercase font-bold text-yellow-900">Punts</p>
                 <p id="hud-score" class="text-2xl font-bold pixel-font text-yellow-900">0</p>
             </div>
-
-            <!-- Coins -->
-            <div class="bg-orange-500 border-4 border-orange-700 rounded-xl p-2 px-4 flex flex-col items-center min-w-[90px]">
-                <p class="text-xs uppercase font-bold text-orange-200">Monedes</p>
-                <p id="hud-coins" class="text-2xl font-bold pixel-font">0</p>
+            <div class="bg-green-600 border-4 border-white rounded-xl p-2 px-4 flex flex-col items-center min-w-[90px]">
+                <p class="text-xs uppercase font-bold text-green-200">Pilotes</p>
+                <p id="hud-balls" class="text-2xl font-bold pixel-font">0</p>
             </div>
-
-            <!-- Level -->
-            <div class="bg-green-600 border-4 border-green-800 rounded-xl p-2 px-4 flex flex-col items-center min-w-[90px]">
-                <p class="text-xs uppercase font-bold text-green-200">Nivell</p>
+            <div class="bg-gray-700 border-4 border-white rounded-xl p-2 px-4 flex flex-col items-center min-w-[90px]">
+                <p class="text-xs uppercase font-bold text-gray-300">Jornada</p>
                 <p id="hud-level" class="text-xl font-bold pixel-font">1/3</p>
             </div>
         </div>
@@ -116,258 +108,363 @@
                 <button id="btn-left" class="w-20 h-20 bg-white/20 backdrop-blur-sm rounded-full border-4 border-white/50 flex items-center justify-center text-4xl active:bg-white/40 shadow-lg">⬅️</button>
                 <button id="btn-right" class="w-20 h-20 bg-white/20 backdrop-blur-sm rounded-full border-4 border-white/50 flex items-center justify-center text-4xl active:bg-white/40 shadow-lg">➡️</button>
             </div>
-            <button id="btn-jump" class="w-24 h-24 bg-red-500/80 backdrop-blur-sm rounded-full border-4 border-red-300 flex items-center justify-center text-2xl font-bold text-white active:bg-red-600 shadow-lg active:scale-95 transition">SALT</button>
+            <button id="btn-jump" class="w-24 h-24 bg-blue-500/80 backdrop-blur-sm rounded-full border-4 border-blue-300 flex items-center justify-center text-xl font-bold text-white active:bg-blue-600 shadow-lg active:scale-95 transition">SALT</button>
         </div>
     </div>
 
     <!-- Menus & Modals -->
-    <div id="menu-overlay" class="absolute inset-0 z-20 flex items-center justify-center modal-backdrop px-4">
+    <div id="menu-overlay" class="absolute inset-0 z-20 flex items-center justify-center modal-backdrop px-4 overflow-y-auto">
         
         <!-- Main Menu -->
-        <div id="start-screen" class="bg-white p-8 rounded-3xl shadow-2xl max-w-lg w-full text-center border-b-8 border-gray-300 relative">
+        <div id="start-screen" class="bg-white p-6 md:p-8 rounded-3xl shadow-2xl max-w-2xl w-full text-center border-b-8 border-gray-300 relative my-4">
+            <h1 class="text-3xl md:text-4xl text-blue-700 mb-2 text-shadow tracking-wide leading-tight">L'Aventura Futbolística 6è</h1>
             
-            <!-- High Score Badge -->
-            <div class="absolute -top-6 right-10 bg-purple-600 text-white px-4 py-2 rounded-xl border-4 border-purple-800 shadow-lg transform rotate-3">
-                <p class="text-xs font-bold uppercase">Rècord</p>
-                <p id="menu-highscore" class="text-2xl font-bold pixel-font">0</p>
-            </div>
+            <div class="grid md:grid-cols-2 gap-6 mt-6">
+                <!-- Left: Character & Name -->
+                <div>
+                    <h3 class="text-lg font-bold text-gray-700 mb-2">1. Fitxa el teu jugador:</h3>
+                    <div class="flex justify-center gap-4 mb-4">
+                        <div id="select-lluisa" class="character-select p-2 rounded-xl border-4 border-transparent hover:border-blue-400 transition-all bg-blue-50 w-28">
+                            <div class="text-4xl mb-1">👩🏻</div>
+                            <div class="font-bold text-blue-700 text-sm">LLUISA</div>
+                        </div>
+                        <div id="select-oscar" class="character-select p-2 rounded-xl border-4 border-transparent hover:border-green-400 transition-all bg-green-50 w-28">
+                            <div class="text-4xl mb-1 blonde-glow">🧑🏻</div>
+                            <div class="font-bold text-green-700 text-sm">OSCAR</div>
+                        </div>
+                    </div>
+                    
+                    <h3 class="text-lg font-bold text-gray-700 mb-2">2. Nom de la samarreta:</h3>
+                    <input type="text" id="player-name" maxlength="10" placeholder="El teu nom" class="w-full p-3 border-2 border-gray-300 rounded-lg text-center font-bold uppercase mb-4 focus:border-blue-500 outline-none">
 
-            <h1 class="text-4xl md:text-5xl text-blue-600 mb-2 text-shadow tracking-wide">Aventura Matemàtica</h1>
-            <p class="text-gray-500 mb-6 font-bold">3 Nivells de reptes de 5è!</p>
-            
-            <h3 class="text-xl font-bold text-gray-700 mb-4">Tria el teu Elf (Equip Verd):</h3>
-            
-            <div class="flex justify-center gap-8 mb-8">
-                <div id="select-gema" class="character-select p-4 rounded-xl border-4 border-transparent hover:border-pink-400 transition-all bg-green-50 w-36">
-                    <div class="text-6xl mb-2 blonde-glow">🧝🏻‍♀️</div>
-                    <div class="font-bold text-green-700">GEMA</div>
+                    <button id="btn-start" class="w-full bg-green-500 hover:bg-green-600 text-white font-bold py-3 rounded-xl text-xl btn-retro transition transform disabled:opacity-50 disabled:cursor-not-allowed" disabled>
+                        SALTAR AL CAMP
+                    </button>
                 </div>
-                <div id="select-oscar" class="character-select p-4 rounded-xl border-4 border-transparent hover:border-green-400 transition-all bg-green-50 w-36">
-                    <div class="text-6xl mb-2 blonde-glow">🧝🏻‍♂️</div>
-                    <div class="font-bold text-green-700">OSCAR</div>
+
+                <!-- Right: Leaderboard -->
+                <div class="bg-gray-800 rounded-xl p-4 text-white">
+                    <h3 class="text-lg font-bold text-yellow-400 mb-2">🏆 CLASSIFICACIÓ 🏆</h3>
+                    <div id="leaderboard-loading" class="loader"></div>
+                    <div id="leaderboard-list" class="text-sm text-left space-y-1 h-48 overflow-y-auto pr-2">
+                        <!-- Injected by JS -->
+                    </div>
                 </div>
             </div>
-
-            <button id="btn-start" class="w-full bg-blue-500 hover:bg-blue-600 text-white font-bold py-4 px-6 rounded-xl text-xl btn-retro-green transition transform disabled:opacity-50 disabled:cursor-not-allowed" disabled>
-                COMENÇAR AVENTURA
-            </button>
-            <p class="text-xs text-gray-400 mt-4">Fletxes per moure't • ESPAI per doble salt</p>
         </div>
 
         <!-- Question Modal -->
-        <div id="question-modal" class="hidden bg-white p-6 rounded-3xl shadow-2xl max-w-md w-full text-center border-4 border-yellow-400 relative">
-            <div class="absolute -top-6 left-1/2 transform -translate-x-1/2 bg-yellow-400 text-yellow-900 font-bold px-4 py-1 rounded-full border-2 border-yellow-600 shadow-sm">
-                PREGUNTA MATEMÀTICA
+        <div id="question-modal" class="hidden bg-white p-6 rounded-3xl shadow-2xl max-w-md w-full text-center border-4 border-blue-500 relative">
+            <div class="absolute -top-6 left-1/2 transform -translate-x-1/2 bg-blue-500 text-white font-bold px-4 py-1 rounded-full border-2 border-white shadow-sm">
+                JUGADA D'ESTRATÈGIA
             </div>
             <div class="mt-6 mb-6">
-                <p id="q-text" class="text-2xl font-bold text-gray-800 leading-tight">Quant fan 5 x 5?</p>
-                <p id="q-streak-bonus" class="hidden text-sm text-purple-500 font-bold mt-2 animate-pulse">🔥 Ratxa de 2! Una més per l'escut! 🔥</p>
+                <p id="q-text" class="text-2xl font-bold text-gray-800 leading-tight">Pregunta...</p>
+                <p id="q-streak-bonus" class="hidden text-sm text-yellow-500 font-bold mt-2 animate-pulse">⚡ Ratxa de 2! Proper encert: PILOTA D'OR! ⚡</p>
             </div>
+            
+            <!-- Option Buttons Area -->
             <div id="q-options" class="grid grid-cols-1 gap-3">
                 <!-- Buttons injected by JS -->
+            </div>
+
+            <!-- Input Field Area (Initially Hidden) -->
+            <div id="q-input-area" class="hidden flex flex-col gap-3">
+                <input type="number" id="q-input" class="w-full p-4 text-center text-3xl font-bold border-4 border-blue-300 rounded-xl focus:border-blue-500 outline-none" placeholder="?">
+                <button id="btn-submit-answer" class="w-full bg-green-500 hover:bg-green-600 text-white font-bold py-3 rounded-xl text-xl shadow-md transition">ENVIAR</button>
             </div>
         </div>
 
         <!-- Feedback Modal -->
         <div id="feedback-modal" class="hidden text-center">
             <div id="feedback-content" class="bg-white p-6 rounded-2xl border-4 shadow-xl transform transition-all scale-100">
-                <div id="feedback-icon" class="text-6xl mb-2">🎉</div>
-                <h2 id="feedback-title" class="text-2xl font-bold mb-2">Molt bé!</h2>
-                <p id="feedback-msg" class="text-gray-600 mb-2">+1 Punt</p>
-                <p id="feedback-extra" class="text-sm font-bold text-purple-600 mb-4 min-h-[1.5rem]"></p>
-                <button id="btn-continue" class="mt-2 bg-blue-500 text-white px-8 py-3 rounded-xl font-bold shadow-md hover:bg-blue-600 active:scale-95 transition">Continuar</button>
+                <div id="feedback-icon" class="text-6xl mb-2">⚽</div>
+                <h2 id="feedback-title" class="text-2xl font-bold mb-2">GOL!</h2>
+                <p id="feedback-msg" class="text-gray-600 mb-2">Has superat la defensa</p>
+                <p id="feedback-extra" class="text-sm font-bold text-yellow-600 mb-4 min-h-[1.5rem]"></p>
+                <button id="btn-continue" class="mt-2 bg-blue-500 text-white px-8 py-3 rounded-xl font-bold shadow-md hover:bg-blue-600 active:scale-95 transition">Seguir jugant</button>
             </div>
         </div>
 
-        <!-- Game Over / Victory Screen -->
-        <div id="end-screen" class="hidden bg-white p-8 rounded-3xl shadow-2xl max-w-md w-full text-center border-b-8 border-purple-300 relative">
-            <div class="absolute -top-5 right-5 bg-purple-600 text-white text-xs px-2 py-1 rounded rotate-12 shadow">
-                Rècord: <span id="end-highscore">0</span>
-            </div>
+        <!-- Game Over / Level Complete -->
+        <div id="end-screen" class="hidden bg-white p-8 rounded-3xl shadow-2xl max-w-md w-full text-center border-b-8 border-green-500 relative">
             <div id="end-icon" class="text-6xl mb-4">🏆</div>
-            <h1 id="end-title" class="text-3xl text-purple-600 mb-4 font-bold">Nivell Completat!</h1>
+            <h1 id="end-title" class="text-3xl text-green-600 mb-4 font-bold">Partit Guanyat!</h1>
+            <p id="end-subtitle" class="text-gray-600 mb-6">Has marcat al Porter Numèric!</p>
+            
             <div class="flex justify-center gap-8 mb-6">
                 <div>
                     <p class="text-gray-500 text-xs uppercase">Punts</p>
                     <p id="end-score" class="text-4xl font-bold text-yellow-500 pixel-font">0</p>
                 </div>
-                <div>
-                    <p class="text-gray-500 text-xs uppercase">Monedes</p>
-                    <p id="end-coins" class="text-4xl font-bold text-orange-500 pixel-font">0</p>
-                </div>
             </div>
-            <button id="btn-next-level" class="w-full bg-purple-500 hover:bg-purple-600 text-white font-bold py-3 px-6 rounded-xl btn-retro mb-2">
-                SEGÜENT NIVELL
+            <div id="saving-score" class="text-sm text-blue-500 mb-4 hidden">Guardant puntuació...</div>
+            
+            <button id="btn-next-level" class="w-full bg-blue-500 hover:bg-blue-600 text-white font-bold py-3 px-6 rounded-xl btn-retro mb-2">
+                SEGÜENT JORNADA
             </button>
             <button onclick="location.reload()" class="w-full bg-gray-200 hover:bg-gray-300 text-gray-700 font-bold py-3 px-6 rounded-xl btn-retro">
-                MENÚ PRINCIPAL
+                TORNA AL VESTIDOR
             </button>
         </div>
     </div>
 
     <canvas id="game-canvas"></canvas>
 
+    <!-- Firebase Imports -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, collection, addDoc, getDocs } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        const firebaseConfig = JSON.parse(typeof __firebase_config !== 'undefined' ? __firebase_config : '{}');
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+        const initialAuthToken = typeof __initial_auth_token !== 'undefined' ? __initial_auth_token : null;
+        
+        let db = null;
+        let auth = null;
+        let user = null;
+
+        async function initFirebase() {
+            if (!firebaseConfig.apiKey) {
+                console.warn("Firebase config not found. High scores disabled.");
+                const loader = document.getElementById('leaderboard-loading');
+                if(loader) loader.style.display = 'none';
+                const list = document.getElementById('leaderboard-list');
+                if(list) list.innerHTML = '<p class="p-2 text-gray-400">Rànquing no disponible</p>';
+                return;
+            }
+            try {
+                const app = initializeApp(firebaseConfig);
+                auth = getAuth(app);
+                db = getFirestore(app);
+                
+                if (initialAuthToken) {
+                    const userCred = await signInWithCustomToken(auth, initialAuthToken);
+                    user = userCred.user;
+                } else {
+                    const userCred = await signInAnonymously(auth);
+                    user = userCred.user;
+                }
+                
+                await loadLeaderboard();
+            } catch (e) {
+                console.error("Firebase init error:", e);
+                const loader = document.getElementById('leaderboard-loading');
+                if(loader) loader.style.display = 'none';
+            }
+        }
+
+        async function loadLeaderboard() {
+            if (!db || !user) return;
+            const list = document.getElementById('leaderboard-list');
+            const loader = document.getElementById('leaderboard-loading');
+            
+            try {
+                const q = collection(db, 'artifacts', appId, 'public', 'data', 'soccer_scores_v1');
+                const snapshot = await getDocs(q);
+                
+                let scores = [];
+                snapshot.forEach(doc => scores.push(doc.data()));
+                
+                scores.sort((a, b) => b.score - a.score);
+                scores = scores.slice(0, 10); 
+
+                if(list) list.innerHTML = '';
+                if(loader) loader.style.display = 'none';
+
+                if (scores.length === 0 && list) {
+                    list.innerHTML = '<p class="p-2 text-gray-400">Encara no hi ha rècords. Sigues el primer!</p>';
+                    return;
+                }
+
+                scores.forEach((s, i) => {
+                    const row = document.createElement('div');
+                    row.className = 'leaderboard-row flex justify-between p-2 rounded text-sm';
+                    let medal = '';
+                    if(i===0) medal='🥇'; else if(i===1) medal='🥈'; else if(i===2) medal='🥉';
+                    
+                    row.innerHTML = `
+                        <span class="font-bold truncate w-32 text-left">${medal} ${i+1}. ${s.name}</span>
+                        <span class="font-mono text-yellow-400">${s.score}</span>
+                    `;
+                    if(list) list.appendChild(row);
+                });
+
+            } catch (e) {
+                console.error("Error loading leaderboard:", e);
+                if(loader) loader.style.display = 'none';
+            }
+        }
+
+        window.saveScoreToFirebase = async (finalScore, playerName) => {
+            if (!db || !user) return;
+            const statusDiv = document.getElementById('saving-score');
+            if (statusDiv) {
+                statusDiv.classList.remove('hidden');
+                statusDiv.innerText = "Guardant puntuació al rànquing...";
+            }
+
+            try {
+                const colRef = collection(db, 'artifacts', appId, 'public', 'data', 'soccer_scores_v1');
+                await addDoc(colRef, {
+                    name: playerName || "Anònim",
+                    score: finalScore,
+                    date: new Date().toISOString(),
+                    userId: user.uid
+                });
+                if (statusDiv) statusDiv.innerText = "Puntuació guardada!";
+                loadLeaderboard();
+            } catch (e) {
+                console.error("Error saving score:", e);
+                if (statusDiv) statusDiv.innerText = "Error guardant.";
+            }
+        };
+
+        initFirebase();
+    </script>
+
     <script>
-        /* --- GESTIÓ D'ÀUDIO (Sintetitzador simple) --- */
+        /* --- GAME LOGIC (Vanilla JS) --- */
+        
         const AudioContext = window.AudioContext || window.webkitAudioContext;
         let audioCtx = null;
 
         const SOUNDS = {
-            JUMP: { type: 'square', freq: 300, endFreq: 600, duration: 0.1 },
-            COIN: { type: 'sine', freq: 1200, endFreq: 1800, duration: 0.1 },
-            HURT: { type: 'sawtooth', freq: 200, endFreq: 50, duration: 0.3 },
-            POWERUP: { type: 'square', freq: 400, endFreq: 1000, duration: 0.4 },
-            CORRECT: { type: 'triangle', freq: 600, endFreq: 1200, duration: 0.3, vol: 0.3 },
-            WRONG: { type: 'sawtooth', freq: 150, endFreq: 100, duration: 0.5, vol: 0.3 },
-            BOSS: { type: 'square', freq: 100, endFreq: 80, duration: 1.0 },
-            VICTORY: { type: 'sine', freq: 400, endFreq: 600, duration: 0.5 }
+            JUMP: { type: 'square', freq: 150, endFreq: 300, duration: 0.1 }, 
+            KICK: { type: 'triangle', freq: 100, endFreq: 50, duration: 0.1 },
+            WHISTLE: { type: 'sine', freq: 2000, endFreq: 2000, duration: 0.2 }, 
+            POWERUP: { type: 'sine', freq: 400, endFreq: 800, duration: 0.5 },
+            CORRECT: { type: 'triangle', freq: 600, endFreq: 1200, duration: 0.3 },
+            WRONG: { type: 'sawtooth', freq: 150, endFreq: 50, duration: 0.5 },
+            GOAL: { type: 'square', freq: 300, endFreq: 600, duration: 1.0, vol: 0.2 },
+            VICTORY: { type: 'sine', freq: 400, endFreq: 800, duration: 0.6 }
         };
 
         function playSound(name) {
             if (!audioCtx) audioCtx = new AudioContext();
-            if (audioCtx.state === 'suspended') audioCtx.resume();
-
+            if (audioCtx.state === 'suspended') audioCtx.resume().catch(e=>console.log(e)); 
             const s = SOUNDS[name];
-            if (!s) return;
-
-            const osc = audioCtx.createOscillator();
-            const gain = audioCtx.createGain();
+            if(!s) return;
             
-            osc.type = s.type;
-            osc.frequency.setValueAtTime(s.freq, audioCtx.currentTime);
-            osc.frequency.exponentialRampToValueAtTime(s.endFreq, audioCtx.currentTime + s.duration);
-            
-            gain.gain.setValueAtTime(s.vol || 0.1, audioCtx.currentTime);
-            gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + s.duration);
-
-            osc.connect(gain);
-            gain.connect(audioCtx.destination);
-            
-            osc.start();
-            osc.stop(audioCtx.currentTime + s.duration);
+            try {
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = s.type;
+                osc.frequency.setValueAtTime(s.freq, audioCtx.currentTime);
+                osc.frequency.linearRampToValueAtTime(s.endFreq, audioCtx.currentTime + s.duration);
+                gain.gain.setValueAtTime(s.vol || 0.1, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + s.duration);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start();
+                osc.stop(audioCtx.currentTime + s.duration);
+            } catch(e) { console.log("Audio error", e); }
         }
 
-        /* --- CONFIGURACIÓ DEL JOC --- */
         const canvas = document.getElementById('game-canvas');
         const ctx = canvas.getContext('2d');
 
         function resizeCanvas() {
             canvas.width = Math.min(window.innerWidth, 900);
-            canvas.height = Math.min(window.innerHeight, 600);
+            canvas.height = Math.min(window.innerHeight, 500); 
         }
         window.addEventListener('resize', resizeCanvas);
         resizeCanvas();
 
-        // Variables d'Estat
         let gameState = 'MENU';
         let currentLevel = 1;
         let score = 0;
-        let coinsCollected = 0;
-        let highScore = localStorage.getItem('mathAdventureHighScore') || 0;
+        let ballsCollected = 0;
         let selectedChar = null;
+        let playerName = "Jugador";
         let streak = 0; 
-        let lastTime = 0;
-        let activeQuestionBlock = null;
+        let cameraOffsetX = 0;
+        let floorYPosition = 0; 
         let spawnPoint = { x: 50, y: 0 };
-
-        // Update UI amb High Score inicial
-        document.getElementById('menu-highscore').innerText = highScore;
-        document.getElementById('hud-highscore').innerText = highScore;
-
-        // Sprites amb to de pell clar (color carne)
+        let currentQData = null;
+        
         const SPRITES = {
-            GEMA: '🧝🏻‍♀️',
-            OSCAR: '🧝🏻‍♂️',
-            BLOCK: '🧱',
-            Q_BLOCK: '❓',
-            Q_BLOCK_DONE: '⬜',
-            // COIN removed as it is now drawn manually
-            FLAG_RED: '🏳️',
-            FLAG_GREEN: '🚩',
-            MONSTER: '👹',
-            SHIELD: '🛡️',
-            STAR: '⭐',
-            SPIKE: '🌵'
+            LLUISA: '👩🏻',
+            OSCAR: '🧑🏻',
+            BALL: '⚽',
+            RED_CARD: '🟥', 
+            CONE: '🔺', 
+            GOALKEEPER: '🧤',
+            GOAL: '🥅',
+            BLOCK: '📦',
+            Q_BLOCK: '❔',
+            Q_BLOCK_DONE: '☑️',
+            FLAG: '🚩',
+            POWERUP_ICON: '⚡'
         };
 
-        /* --- BANC DE PREGUNTES (30+ Preguntes) --- */
+        // --- BASE DE DADES MIXTA (Opcions i Input) ---
         const QUESTIONS = [
-            { t: "Quant fan 12 x 12?", a: ["144", "124", "140"], correct: 0 },
-            { t: "250 + 350 - 100 =", a: ["500", "400", "550"], correct: 0 },
-            { t: "Residu de 26 : 5", a: ["1", "0", "5"], correct: 0 },
-            { t: "Meitat de 150?", a: ["75", "70", "80"], correct: 0 },
-            { t: "8 x 7 =", a: ["56", "48", "64"], correct: 0 },
-            { t: "Quin nombre és major?", a: ["3,5", "3,05", "3,49"], correct: 0 },
-            { t: "Mig quilo en decimals?", a: ["0,5", "0,05", "5,0"], correct: 0 },
-            { t: "3/4 de 20?", a: ["15", "10", "12"], correct: 0 },
-            { t: "0,5 + 0,5 =", a: ["1", "0,55", "0,10"], correct: 0 },
-            { t: "Costats d'un hexàgon?", a: ["6", "5", "8"], correct: 0 },
-            { t: "Triangle 3 costats iguals?", a: ["Equilàter", "Isòsceles", "Escalè"], correct: 0 },
-            { t: "Minuts en 2h?", a: ["120", "100", "60"], correct: 0 },
-            { t: "Graus angle recte?", a: ["90°", "180°", "45°"], correct: 0 },
-            { t: "Arrodonir 4,8 a la unitat", a: ["5", "4", "4,5"], correct: 0 },
-            { t: "15 x 10 =", a: ["150", "105", "1500"], correct: 0 },
-            { t: "1000 - 1 =", a: ["999", "900", "990"], correct: 0 },
-            { t: "9 x 9 =", a: ["81", "72", "99"], correct: 0 },
-            { t: "2,5 + 2,5 =", a: ["5", "5,5", "4,5"], correct: 0 },
-            { t: "Meitat de 50?", a: ["25", "20", "30"], correct: 0 },
-            { t: "10 elevat a 2 (10²)", a: ["100", "20", "10"], correct: 0 },
-            { t: "50% de 200?", a: ["100", "50", "25"], correct: 0 },
-            { t: "Suma angles d'un triangle", a: ["180°", "360°", "90°"], correct: 0 },
-            { t: "Costats d'un pentàgon?", a: ["5", "6", "4"], correct: 0 },
-            { t: "3 hores en minuts?", a: ["180", "120", "300"], correct: 0 },
-            { t: "100 dividit entre 4", a: ["25", "20", "50"], correct: 0 },
-            { t: "0,1 x 10 =", a: ["1", "10", "0,01"], correct: 0 },
-            { t: "60 x 6 =", a: ["360", "300", "600"], correct: 0 },
-            { t: "Un terç (1/3) de 30", a: ["10", "3", "15"], correct: 0 },
-            { t: "Doble de 4,5", a: ["9", "8", "9,5"], correct: 0 },
-            { t: "23 + 17 =", a: ["40", "30", "50"], correct: 0 },
-            { t: "Perímetre quadrat costat 5", a: ["20", "25", "15"], correct: 0 }
+            // --- PREGUNTES D'INPUT MANUAL (Escriure número) ---
+            { t: "Calcula: 12 + 13 =", type: "input", ans: "25" },
+            { t: "Arrel quadrada de 49", type: "input", ans: "7" },
+            { t: "20 x 5 =", type: "input", ans: "100" },
+            { t: "150 - 25 =", type: "input", ans: "125" },
+            { t: "Quants costats té un quadrat?", type: "input", ans: "4" },
+            { t: "Doble de 12", type: "input", ans: "24" },
+            { t: "3 x 9 =", type: "input", ans: "27" },
+            { t: "100 : 2 =", type: "input", ans: "50" },
+            
+            // --- PREGUNTES D'OPCIÓ MÚLTIPLE ---
+            { t: "El 25% de 200 és...", a: ["50", "25", "100"], correct: 0 },
+            { t: "Quant és 3/4 de 100?", a: ["75", "25", "30"], correct: 0 },
+            { t: "El 50% de 50 és...", a: ["25", "10", "100"], correct: 0 },
+            { t: "1/5 de 50 pilotes són...", a: ["10 pilotes", "5 pilotes", "25 pilotes"], correct: 0 },
+            { t: "Quin és major?", a: ["0,75", "0,7", "0,075"], correct: 0 },
+            { t: "El 10% de 500 és...", a: ["50", "5", "100"], correct: 0 },
+            { t: "Fracció equivalent a 0,5", a: ["1/2", "1/5", "2/5"], correct: 0 },
+            { t: "Simplifica 4/8", a: ["1/2", "2/8", "4/2"], correct: 0 },
+            { t: "12 x 12 =", a: ["144", "124", "140"], correct: 0 },
+            { t: "10 elevat a 3 (10³)", a: ["1000", "30", "100"], correct: 0 },
+            { t: "5 + 5 x 2 =", a: ["15", "20", "10"], correct: 0 }, 
+            { t: "(10 + 2) : 3 =", a: ["4", "6", "3"], correct: 0 },
+            { t: "Doble de 150", a: ["300", "250", "152"], correct: 0 },
+            { t: "Meitat de 70", a: ["35", "30", "40"], correct: 0 },
+            { t: "15 x 100 =", a: ["1500", "150", "15000"], correct: 0 },
+            { t: "Residu de 21 : 5", a: ["1", "0", "4"], correct: 0 },
+            { t: "Nombre primer?", a: ["7", "9", "15"], correct: 0 },
+            { t: "Múltiple de 5", a: ["25", "12", "7"], correct: 0 },
+            { t: "2,5 + 3,5 =", a: ["6", "6,5", "5"], correct: 0 },
+            { t: "0,1 x 10 =", a: ["1", "0,01", "10"], correct: 0 },
+            { t: "Arrodonir 9,8 a la unitat", a: ["10", "9", "9,5"], correct: 0 },
+            { t: "Quant falta a 0,7 per arribar a 1?", a: ["0,3", "0,2", "0,4"], correct: 0 },
+            { t: "Àrea d'un rectangle de 10x5m", a: ["50 m²", "30 m²", "15 m²"], correct: 0 },
+            { t: "Perímetre d'un quadrat de costat 4m", a: ["16 m", "12 m", "8 m"], correct: 0 },
+            { t: "Suma angles triangle", a: ["180°", "360°", "90°"], correct: 0 },
+            { t: "Costats d'un hexàgon", a: ["6", "5", "8"], correct: 0 },
+            { t: "Angle recte mesura...", a: ["90°", "180°", "45°"], correct: 0 },
+            { t: "Radi és la meitat del...", a: ["Diàmetre", "Perímetre", "Àrea"], correct: 0 }
         ];
         
         const BOSS_QUESTIONS = [
-            { t: "CAP FINAL: 15 x 4 + 10?", a: ["70", "60", "80"], correct: 0 },
-            { t: "CAP FINAL: 2/5 de 100?", a: ["40", "20", "50"], correct: 0 },
-            { t: "CAP FINAL: 12,5 + 12,5 + 25?", a: ["50", "45", "100"], correct: 0 },
-            { t: "CAP FINAL: Arrel quadrada de 144", a: ["12", "14", "10"], correct: 0 },
-            { t: "CAP FINAL: 100 - (5 x 5)", a: ["75", "25", "50"], correct: 0 }
+            { t: "PORTER: 15% de 200?", a: ["30", "20", "15"], correct: 0 },
+            { t: "PORTER: 2/3 de 90?", a: ["60", "30", "45"], correct: 0 },
+            { t: "PORTER: 0,5 x 0,5 =", a: ["0,25", "0,50", "2,5"], correct: 0 },
+            { t: "PORTER: Perímetre rectangle 100x50m?", a: ["300 m", "150 m", "5000 m"], correct: 0 },
+            { t: "PORTER: 3² + 4² =", a: ["25", "14", "49"], correct: 0 },
+            { t: "PORTER: Arrel de 144?", a: ["12", "14", "11"], correct: 0 }
         ];
 
         function getRandomQuestion(isBoss = false) {
             const pool = isBoss ? BOSS_QUESTIONS : QUESTIONS;
             const q = pool[Math.floor(Math.random() * pool.length)];
+            
+            if (q.type === 'input') {
+                return { text: q.t, type: 'input', correctAnswer: q.ans, isBoss: isBoss };
+            }
+
             const answers = q.a.map((ans, index) => ({ text: ans, isCorrect: index === q.correct }));
-            // Shuffle answers
-            for (let i = answers.length - 1; i > 0; i--) {
+            for (let i = answers.length - 1; i > 0; i--) { 
                 const j = Math.floor(Math.random() * (i + 1));
                 [answers[i], answers[j]] = [answers[j], answers[i]];
             }
-            return { text: q.t, answers: answers, isBoss: isBoss };
-        }
-
-        /* --- CLASSES --- */
-
-        class Particle {
-            constructor(x, y) {
-                this.x = x;
-                this.y = y;
-                this.vx = (Math.random() - 0.5) * 10;
-                this.vy = (Math.random() - 0.5) * 10;
-                this.life = 1.0;
-                this.size = Math.random() * 20 + 10;
-            }
-            update() {
-                this.x += this.vx;
-                this.y += this.vy;
-                this.vy += 0.5; // Gravity
-                this.life -= 0.05;
-            }
-            draw() {
-                ctx.globalAlpha = Math.max(0, this.life);
-                ctx.font = `${this.size}px Arial`;
-                ctx.fillText(SPRITES.STAR, this.x, this.y);
-                ctx.globalAlpha = 1.0;
-            }
+            return { text: q.t, type: 'choice', answers: answers, isBoss: isBoss };
         }
 
         class Player {
@@ -379,42 +476,32 @@
 
             reset() {
                 this.x = spawnPoint.x;
-                this.y = spawnPoint.y || canvas.height - 150;
+                this.y = spawnPoint.y;
                 this.dx = 0;
                 this.dy = 0;
                 this.speed = 6;
-                this.jumpPower = -14;
+                this.jumpPower = -13;
                 this.gravity = 0.8;
                 this.grounded = false;
                 this.facingRight = true;
                 this.jumpCount = 0;
                 this.maxJumps = 2;
                 this.coyoteTimer = 0;
-                this.rotation = 0;
-                this.hasShield = false;
-                this.shieldTimer = 0;
+                this.goldenBall = false;
+                this.powerTimer = 0;
             }
 
-            activateShield() {
-                this.hasShield = true;
-                this.shieldTimer = 600; 
+            activateGoldenBall() {
+                this.goldenBall = true;
+                this.powerTimer = 600; 
                 playSound('POWERUP');
-                updateHUD();
+                document.getElementById('hud-powerup').classList.remove('hidden');
             }
 
             update() {
-                if (keys.right) {
-                    this.dx = this.speed;
-                    this.facingRight = true;
-                    this.rotation = 0.2;
-                } else if (keys.left) {
-                    this.dx = -this.speed;
-                    this.facingRight = false;
-                    this.rotation = -0.2;
-                } else {
-                    this.dx *= 0.7; 
-                    this.rotation *= 0.5;
-                }
+                if (keys.right) { this.dx = this.goldenBall ? 9 : 6; this.facingRight = true; }
+                else if (keys.left) { this.dx = this.goldenBall ? -9 : -6; this.facingRight = false; }
+                else { this.dx *= 0.7; }
 
                 if (this.grounded) {
                     this.coyoteTimer = 6; 
@@ -430,116 +517,106 @@
                         this.coyoteTimer = 0;
                         this.jumpCount++;
                         playSound('JUMP');
-                        if (this.jumpCount === 2) createParticles(this.x + this.w/2, this.y + this.h, 3);
                     }
-                    keys.upPressed = false; 
+                    keys.upPressed = false;
                 }
 
                 this.dy += this.gravity;
                 this.x += this.dx;
                 this.y += this.dy;
 
-                if (this.hasShield) {
-                    this.shieldTimer--;
-                    if (this.shieldTimer <= 0) {
-                        this.hasShield = false;
-                        updateHUD();
+                if (this.goldenBall) {
+                    this.powerTimer--;
+                    if(this.powerTimer <= 0) {
+                        this.goldenBall = false;
+                        document.getElementById('hud-powerup').classList.add('hidden');
                     }
                 }
 
-                if (this.y > canvas.height + 100) {
-                    this.respawn();
-                }
-            }
-            
-            respawn() {
-                this.x = spawnPoint.x;
-                this.y = spawnPoint.y - 50; 
-                this.dx = 0;
-                this.dy = 0;
-                playSound('HURT');
-                score = Math.max(0, score - 20);
-                streak = 0;
-                this.hasShield = false;
-                updateHUD();
+                if (this.y > canvas.height) this.respawn();
             }
 
-            takeDamage() {
-                if (this.hasShield) return; 
-                playSound('HURT');
-                score = Math.max(0, score - 30);
+            respawn() {
+                this.x = spawnPoint.x;
+                this.y = spawnPoint.y;
+                this.dx = 0; this.dy = 0;
+                score = Math.max(0, score - 20);
+                this.goldenBall = false;
+                document.getElementById('hud-powerup').classList.add('hidden');
                 streak = 0;
+                playSound('WRONG');
                 updateHUD();
-                this.dy = -10;
-                this.dx = this.facingRight ? -10 : 10;
             }
 
             draw() {
                 ctx.save();
                 ctx.translate(this.x + this.w/2, this.y + this.h/2);
-                ctx.rotate(this.rotation);
-                
-                const sprite = selectedChar === 'GEMA' ? SPRITES.GEMA : SPRITES.OSCAR;
+                if (!this.facingRight) ctx.scale(-1, 1);
 
-                // 1. Dibuixar cabell ros (Blonde Hair) darrere l'emoji
-                ctx.fillStyle = '#FDE047'; // Groc Ros
-                
-                if (selectedChar === 'GEMA') {
-                    // Gema: Cabell llarg al darrere
+                if (this.goldenBall) {
                     ctx.beginPath();
-                    ctx.ellipse(0, -5, 18, 22, 0, 0, Math.PI * 2);
-                    ctx.fill();
-                } else {
-                    // Oscar: Cabell curt
-                    ctx.beginPath();
-                    ctx.ellipse(0, -8, 16, 18, 0, 0, Math.PI * 2);
+                    ctx.arc(0, 0, 35, 0, Math.PI*2);
+                    ctx.fillStyle = `rgba(255, 215, 0, ${0.3 + Math.sin(Date.now()/100)*0.2})`;
                     ctx.fill();
                 }
+
+                if (selectedChar === 'OSCAR') {
+                    ctx.fillStyle = '#FDE047'; 
+                    ctx.beginPath();
+                    ctx.ellipse(0, -20, 16, 18, 0, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+
+                if (selectedChar === 'LLUISA') {
+                    ctx.fillStyle = '#b91c1c'; 
+                    ctx.fillRect(-12, -8, 24, 25);
+                    ctx.fillStyle = '#1d4ed8'; 
+                    ctx.fillRect(-4, -8, 8, 25);
+                } else {
+                    ctx.fillStyle = '#ffffff'; 
+                    ctx.fillRect(-12, -8, 24, 25);
+                    ctx.fillStyle = '#3b82f6'; 
+                    ctx.fillRect(-4, -8, 8, 25);
+                }
                 
-                // 2. Dibuixar Emoji
-                ctx.font = '45px Arial';
+                ctx.fillStyle = '#111';
+                ctx.fillRect(-12, 17, 24, 10);
+
+                ctx.font = '35px Arial';
                 ctx.textAlign = 'center';
                 ctx.textBaseline = 'middle';
-                
-                if (!this.facingRight) ctx.scale(-1, 1);
-                ctx.fillText(sprite, 0, 0);
-                
-                if (this.hasShield) {
-                    ctx.font = '30px Arial';
-                    ctx.globalAlpha = 0.7 + Math.sin(Date.now() / 100) * 0.3;
-                    ctx.fillText(SPRITES.SHIELD, 15, 10);
-                }
+                const head = selectedChar === 'LLUISA' ? SPRITES.LLUISA : SPRITES.OSCAR;
+                ctx.fillText(head, 0, -15);
 
                 ctx.restore();
             }
         }
 
         class Enemy {
-            constructor(x, y, range) {
-                this.startX = x;
+            constructor(x, y, type) {
                 this.x = x;
                 this.y = y;
                 this.w = 30;
                 this.h = 30;
-                this.range = range;
-                this.speed = 2;
+                this.type = type; 
+                this.speed = type === 'card' ? 3 : 0; 
+                this.startX = x;
+                this.range = 100;
                 this.dir = 1;
-                this.number = Math.floor(Math.random() * 10); 
+                this.angle = 0;
             }
-
             update() {
-                this.x += this.speed * this.dir;
-                if (this.x > this.startX + this.range || this.x < this.startX) {
-                    this.dir *= -1;
+                if (this.type === 'card') {
+                    this.x += this.speed * this.dir;
+                    this.y = this.y + Math.sin(this.angle) * 2;
+                    this.angle += 0.1;
+                    if (Math.abs(this.x - this.startX) > this.range) this.dir *= -1;
                 }
             }
-
             draw() {
-                ctx.font = '30px Fredoka One';
-                ctx.fillStyle = '#e11d48'; 
-                ctx.fillText(this.number, this.x, this.y + 30);
-                ctx.font = '15px Arial';
-                ctx.fillText('😠', this.x + 5, this.y + 10);
+                ctx.font = '30px Arial';
+                if (this.type === 'card') ctx.fillText(SPRITES.RED_CARD, this.x, this.y + 25);
+                else ctx.fillText(SPRITES.CONE, this.x, this.y + 25);
             }
         }
 
@@ -549,377 +626,302 @@
                 this.y = y;
                 this.w = 40;
                 this.h = 40;
-                this.type = type; 
+                this.type = type;
                 this.active = true;
             }
-
             draw() {
-                // Custom drawing for coins
-                if (this.type === 'coin') {
-                    if (this.active) {
-                        const cx = this.x + this.w / 2;
-                        const cy = this.y + this.h / 2;
-                        
-                        // Coin Body
-                        ctx.beginPath();
-                        ctx.arc(cx, cy, 12, 0, Math.PI * 2);
-                        ctx.fillStyle = '#FFD700'; // Gold
-                        ctx.fill();
-                        ctx.lineWidth = 2;
-                        ctx.strokeStyle = '#DAA520'; // GoldenRod border
-                        ctx.stroke();
-
-                        // Shine/Detail
-                        ctx.beginPath();
-                        ctx.arc(cx, cy, 8, 0, Math.PI * 2);
-                        ctx.strokeStyle = '#FFF8DC'; // Cornsilk
-                        ctx.lineWidth = 1;
-                        ctx.stroke();
-                        
-                        // Inner text
-                        ctx.fillStyle = '#B8860B';
-                        ctx.font = 'bold 14px Arial';
-                        ctx.textAlign = 'center';
-                        ctx.textBaseline = 'middle';
-                        ctx.fillText('$', cx, cy + 1);
-                    }
-                    return; // Skip standard text drawing for coins
+                if (this.type === 'ball' && this.active) {
+                    ctx.font = '25px Arial';
+                    ctx.fillText(SPRITES.BALL, this.x + 5, this.y + 30);
+                    return;
                 }
-
                 ctx.font = '35px Arial';
-                ctx.textAlign = 'start';
-                ctx.textBaseline = 'alphabetic';
+                let s = SPRITES.BLOCK;
+                if (this.type === 'question') s = this.active ? SPRITES.Q_BLOCK : SPRITES.Q_BLOCK_DONE;
+                if (this.type === 'checkpoint') s = this.active ? SPRITES.FLAG : '🏳️'; 
+                if (this.type === 'boss') s = ''; 
 
-                let sprite = SPRITES.BLOCK;
-                if (this.type === 'question') sprite = this.active ? SPRITES.Q_BLOCK : SPRITES.Q_BLOCK_DONE;
-                // if (this.type === 'coin') ... handled above
-                if (this.type === 'checkpoint') sprite = this.active ? SPRITES.FLAG_RED : SPRITES.FLAG_GREEN;
-                if (this.type === 'monster') sprite = SPRITES.MONSTER;
-                if (this.type === 'spike') sprite = SPRITES.SPIKE;
-
-                if (this.type === 'monster') {
-                     ctx.font = '80px Arial';
-                     ctx.fillText(sprite, this.x, this.y + 70);
-                } else if (sprite) {
-                    ctx.fillText(sprite, this.x, this.y + 35);
-                }
+                if (s) ctx.fillText(s, this.x, this.y + 35);
             }
         }
 
-        // Global Vars
         const player = new Player();
         let blocks = [];
         let enemies = [];
-        let particles = [];
-        let cameraOffsetX = 0;
-        let keys = { right: false, left: false, up: false, upPressed: false };
+        let boss = null;
+        let goalAnim = { active: false, ballX: 0, ballY: 0, vx: 0, vy: 0, timer: 0 };
+        let activeQuestionBlock = null;
+        let keys = { right: false, left: false, upPressed: false };
 
-        /* --- LEVEL GENERATOR (Procedural) --- */
-        function createLevel(levelNum) {
-            blocks = [];
-            enemies = [];
-            particles = [];
-            spawnPoint = { x: 50, y: canvas.height - 150 };
+        function createLevel(lvl) {
+            blocks = []; enemies = []; boss = null;
+            let length = 150 + (lvl * 50);
+            floorYPosition = canvas.height - 120; 
 
-            // Nivell més llarg (250 blocs d'ample)
-            let length = 200 + (levelNum * 50); 
-            let floorY = canvas.height - 40;
-
-            // Generar terra base amb forats
-            for (let i = 0; i < length; i++) {
-                // Forats procedurals
-                if (i > 15 && i % 45 > 40) continue; 
-                blocks.push(new Block(i * 40, floorY, 'normal'));
+            for (let i=0; i<length; i++) {
+                if (i>10 && i%20 > 16) continue; 
+                blocks.push(new Block(i*40, floorYPosition, 'normal'));
             }
 
-            // Funció helper
-            const addPlatform = (x, y, width) => {
-                for(let i=0; i<width; i++) blocks.push(new Block((x+i)*40, canvas.height - y, 'normal'));
-            };
-            const addQuestion = (x, y) => blocks.push(new Block(x*40, canvas.height - y, 'question'));
-            const addCoins = (x, y, count) => {
-                for(let i=0; i<count; i++) blocks.push(new Block((x+i)*40, canvas.height - y, 'coin'));
-            };
-
-            // Generació de contingut
-            // Assegurar almenys 10-12 preguntes per nivell
-            for(let i=10; i < length - 20; i+=15) {
-                let h = 150 + Math.random() * 150;
-                
-                // Plataformes
-                if (Math.random() > 0.3) {
-                    addPlatform(i, h, 3);
-                    // Pregunta a sobre
-                    addQuestion(i+1, h + 100);
-                } else {
-                    // Bloc pregunta flotant baix
-                    addQuestion(i, 150);
+            for (let i=10; i<length-20; i+=10) {
+                if (Math.random() > 0.35) {
+                    let platformH = 90; 
+                    let yPos = floorYPosition - platformH;
+                    
+                    blocks.push(new Block(i*40, yPos, 'normal'));
+                    blocks.push(new Block((i+1)*40, yPos, 'normal'));
+                    blocks.push(new Block((i+2)*40, yPos - 50, 'question')); 
+                    blocks.push(new Block((i+1)*40, yPos - 50, 'ball'));
                 }
 
-                // Enemics
-                if (i > 20 && Math.random() > 0.4) {
-                    enemies.push(new Enemy(i*40, floorY - 30, 120));
-                }
-
-                // Monedes
                 if (Math.random() > 0.5) {
-                    addCoins(i+5, h - 50, 3);
+                    enemies.push(new Enemy((i+5)*40, floorYPosition - 80, 'card'));
+                } else {
+                    enemies.push(new Enemy((i+5)*40, floorYPosition - 40, 'cone'));
                 }
             }
+            
+            blocks.push(new Block(Math.floor(length/2)*40, floorYPosition-40, 'checkpoint'));
 
-            // Checkpoint a la meitat
-            blocks.push(new Block(Math.floor(length/2)*40, floorY - 40, 'checkpoint'));
-
-            // Final del nivell
-            if (levelNum < 3) {
-                blocks.push(new Block((length-5)*40, floorY - 40, 'checkpoint')); // Bandera final de nivell
-                // Textual hint (not implemented in canvas easily, just flag)
-            } else {
-                // Boss Final al Nivell 3
-                blocks.push(new Block((length-5)*40, floorY - 80, 'monster'));
-            }
+            boss = { x: (length-8)*40, y: floorYPosition - 100, w: 100, h: 100, active: true };
+            blocks.push(new Block((length-3)*40, floorYPosition-40, 'normal'));
         }
 
-        /* --- LOGICA JOC --- */
         function checkCollisions() {
+            if (goalAnim.active) return; 
+
             player.grounded = false;
 
-            for (let block of blocks) {
-                if (!block.active && block.type === 'coin') continue;
+            for (let b of blocks) {
+                if (!b.active && b.type === 'ball') continue;
 
-                let bw = block.type === 'monster' ? 80 : block.w;
-                let bh = block.type === 'monster' ? 80 : block.h;
-
-                if (player.x < block.x + bw &&
-                    player.x + player.w > block.x &&
-                    player.y < block.y + bh &&
-                    player.y + player.h > block.y) {
+                if (player.x < b.x + b.w && player.x + player.w > b.x &&
+                    player.y < b.y + b.h && player.y + player.h > b.y) {
                     
-                    if (block.type === 'coin') {
-                        block.active = false;
+                    if (b.type === 'ball') {
+                        b.active = false;
                         score += 10;
-                        coinsCollected++;
-                        playSound('COIN');
+                        ballsCollected++;
+                        playSound('KICK');
                         updateHUD();
                         continue;
                     }
-                    if (block.type === 'checkpoint') {
-                        if (block.active) { 
-                            block.active = false; 
-                            spawnPoint = { x: block.x, y: block.y - 50 };
-                            playSound('POWERUP');
-                            createParticles(block.x, block.y, 10);
-                            
-                            // Si és la bandera final d'un nivell NO boss
-                            if (currentLevel < 3 && block.x > (blocks[blocks.length-10].x)) {
-                                levelComplete(false);
-                            }
-                        }
+                    if (b.type === 'checkpoint') {
+                        if (b.active) { b.active = false; spawnPoint = {x: b.x, y: b.y-50}; playSound('POWERUP'); }
                         continue;
                     }
-                    if (block.type === 'monster') {
-                        triggerQuestion(block, true); 
-                        return;
-                    }
 
-                    let overlapX = (player.w + bw)/2 - Math.abs((player.x + player.w/2) - (block.x + bw/2));
-                    let overlapY = (player.h + bh)/2 - Math.abs((player.y + player.h/2) - (block.y + bh/2));
+                    let ox = (player.w + b.w)/2 - Math.abs((player.x + player.w/2) - (b.x + b.w/2));
+                    let oy = (player.h + b.h)/2 - Math.abs((player.y + player.h/2) - (b.y + b.h/2));
 
-                    if (overlapX < overlapY) {
-                        if (player.x < block.x) player.x = block.x - player.w;
-                        else player.x = block.x + bw;
+                    if (ox < oy) {
+                        if (player.x < b.x) player.x = b.x - player.w; else player.x = b.x + b.w;
                         player.dx = 0;
                     } else {
-                        if (player.y < block.y) { 
-                            player.y = block.y - player.h;
-                            player.dy = 0;
-                            player.grounded = true;
-                        } else {
-                            player.y = block.y + bh;
-                            player.dy = 0;
-                            if (block.type === 'question' && block.active) {
-                                triggerQuestion(block, false);
-                                createParticles(block.x + 20, block.y + 40, 5);
-                            } else {
-                                createParticles(player.x + 20, player.y, 2);
-                            }
+                        if (player.y < b.y) { player.y = b.y - player.h; player.dy = 0; player.grounded = true; }
+                        else { 
+                            player.y = b.y + b.h; player.dy = 0; 
+                            if (b.type === 'question' && b.active) triggerQuestion(b, false);
                         }
                     }
                 }
             }
 
-            for (let enemy of enemies) {
-                if (player.x < enemy.x + enemy.w &&
-                    player.x + player.w > enemy.x &&
-                    player.y < enemy.y + enemy.h &&
-                    player.y + player.h > enemy.y) {
+            for (let e of enemies) {
+                if (player.x < e.x + 30 && player.x + player.w > e.x &&
+                    player.y < e.y + 30 && player.y + player.h > e.y) {
                     
-                    if (player.dy > 0 && player.y + player.h - player.dy < enemy.y + enemy.h / 2) {
-                        player.dy = -8; 
-                        playSound('JUMP'); 
-                        createParticles(enemy.x, enemy.y, 5);
-                        enemy.x = -1000; 
+                    if (player.goldenBall) {
+                        e.x = -1000;
                         score += 50;
-                        updateHUD();
+                        playSound('KICK');
+                    } else if (player.dy > 0 && player.y + player.h - player.dy < e.y + 15) {
+                        player.dy = -10;
+                        e.x = -1000;
+                        score += 50;
+                        playSound('KICK');
                     } else {
-                        player.takeDamage();
+                        player.respawn();
                     }
                 }
             }
-        }
 
-        function createParticles(x, y, count) {
-            for(let i=0; i<count; i++) particles.push(new Particle(x, y));
-        }
-
-        /* --- INPUTS --- */
-        window.addEventListener('keydown', (e) => {
-            if (gameState !== 'PLAYING') return;
-            if (e.code === 'ArrowRight' || e.code === 'KeyD') keys.right = true;
-            if (e.code === 'ArrowLeft' || e.code === 'KeyA') keys.left = true;
-            if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') {
-                keys.upPressed = true; 
-                e.preventDefault();
+            if (boss && boss.active && player.x > boss.x - 100) {
+                player.dx = 0;
+                keys.right = false;
+                triggerQuestion(boss, true); 
             }
-        });
-        window.addEventListener('keyup', (e) => {
-            if (e.code === 'ArrowRight' || e.code === 'KeyD') keys.right = false;
-            if (e.code === 'ArrowLeft' || e.code === 'KeyA') keys.left = false;
-        });
+        }
 
-        const addTouch = (btn, key) => {
-            btn.addEventListener('touchstart', (e) => { e.preventDefault(); if(key === 'up') keys.upPressed = true; else keys[key] = true; });
-            btn.addEventListener('touchend', (e) => { e.preventDefault(); keys[key] = false; });
-            btn.addEventListener('mousedown', (e) => { if(key === 'up') keys.upPressed = true; else keys[key] = true; });
-            btn.addEventListener('mouseup', (e) => { keys[key] = false; });
-        };
-        addTouch(document.getElementById('btn-left'), 'left');
-        addTouch(document.getElementById('btn-right'), 'right');
-        addTouch(document.getElementById('btn-jump'), 'up');
-
-        /* --- PREGUNTES --- */
-        function triggerQuestion(block, isBoss) {
+        function triggerQuestion(obj, isBoss) {
             gameState = 'QUESTION';
-            activeQuestionBlock = block;
-            keys.right = false;
-            keys.left = false;
-
-            const qData = getRandomQuestion(isBoss);
+            activeQuestionBlock = obj;
             
-            document.getElementById('menu-overlay').classList.remove('hidden');
+            currentQData = getRandomQuestion(isBoss);
             document.getElementById('question-modal').classList.remove('hidden');
-            document.getElementById('q-text').innerText = qData.text;
-            
-            const streakBonus = document.getElementById('q-streak-bonus');
-            if (streak === 2 && !isBoss) streakBonus.classList.remove('hidden');
-            else streakBonus.classList.add('hidden');
+            document.getElementById('menu-overlay').classList.remove('hidden');
+            document.getElementById('q-text').innerText = currentQData.text;
 
             const qOptions = document.getElementById('q-options');
+            const qInputArea = document.getElementById('q-input-area');
+            
+            // Reset Views
             qOptions.innerHTML = '';
+            qOptions.classList.add('hidden');
+            qInputArea.classList.add('hidden');
 
-            qData.answers.forEach(ans => {
-                const btn = document.createElement('button');
-                btn.className = "w-full bg-blue-50 hover:bg-blue-100 text-blue-800 font-bold py-4 px-4 rounded-xl border-b-4 border-blue-300 active:border-b-0 active:translate-y-1 transition text-lg";
-                btn.innerText = ans.text;
-                btn.onclick = () => handleAnswer(ans.isCorrect, isBoss);
-                qOptions.appendChild(btn);
-            });
+            if (currentQData.type === 'input') {
+                // --- INPUT MODE ---
+                qInputArea.classList.remove('hidden');
+                const inputField = document.getElementById('q-input');
+                inputField.value = '';
+                inputField.focus();
+            } else {
+                // --- CHOICE MODE ---
+                qOptions.classList.remove('hidden');
+                currentQData.answers.forEach(ans => {
+                    const btn = document.createElement('button');
+                    btn.className = "w-full bg-blue-50 hover:bg-blue-100 text-blue-800 font-bold py-4 px-4 rounded-xl border-b-4 border-blue-300 active:border-b-0 active:translate-y-1 transition text-lg";
+                    btn.innerText = ans.text;
+                    btn.onclick = () => handleAnswer(ans.isCorrect, isBoss);
+                    qOptions.appendChild(btn);
+                });
+            }
+
+            const streakBonus = document.getElementById('q-streak-bonus');
+            if(streak === 2 && !isBoss) streakBonus.classList.remove('hidden');
+            else streakBonus.classList.add('hidden');
         }
 
+        // Handler for submit button
+        document.getElementById('btn-submit-answer').onclick = () => {
+            if (!currentQData) return;
+            const inputField = document.getElementById('q-input');
+            const val = inputField.value.trim();
+            const isCorrect = val === currentQData.correctAnswer;
+            handleAnswer(isCorrect, currentQData.isBoss);
+        };
+
         function handleAnswer(isCorrect, isBoss) {
-            const qModal = document.getElementById('question-modal');
+            document.getElementById('question-modal').classList.add('hidden');
+            
+            if (isCorrect) {
+                playSound('CORRECT');
+                score += isBoss ? 500 : 50;
+                streak++;
+                
+                if (streak >= 3) {
+                    player.activateGoldenBall();
+                    streak = 0;
+                }
+                
+                if (!isBoss) {
+                    if(activeQuestionBlock) activeQuestionBlock.active = false;
+                    showFeedback(true, isBoss);
+                } else {
+                    boss.active = false;
+                    startGoalAnimation();
+                }
+            } else {
+                playSound('WRONG');
+                score = Math.max(0, score - 20);
+                streak = 0;
+                player.goldenBall = false;
+                document.getElementById('hud-powerup').classList.add('hidden');
+                
+                if (isBoss) {
+                    player.x -= 100;
+                    player.y -= 50;
+                    gameState = 'PLAYING';
+                } else {
+                    showFeedback(false, isBoss);
+                }
+            }
+            updateHUD();
+        }
+
+        function showFeedback(success, isBoss) {
             const fModal = document.getElementById('feedback-modal');
-            
-            qModal.classList.add('hidden');
             fModal.classList.remove('hidden');
-            
-            const fIcon = document.getElementById('feedback-icon');
             const fTitle = document.getElementById('feedback-title');
             const fMsg = document.getElementById('feedback-msg');
             const fExtra = document.getElementById('feedback-extra');
-            const fBtn = document.getElementById('btn-continue');
-
-            fExtra.innerText = ""; 
-
-            if (isCorrect) {
-                playSound('CORRECT');
-                score += isBoss ? 1000 : 100;
-                streak++;
-                
-                fIcon.innerText = "⭐";
-                fTitle.innerText = "Correcte!";
-                fTitle.className = "text-2xl font-bold mb-2 text-green-600";
-                fMsg.innerText = isBoss ? "+1000 Punts" : "+100 Punts";
-
-                if (streak >= 3) {
-                    fExtra.innerText = "¡ESCUT MÀGIC ACTIVAT!";
-                    player.activateShield();
-                    streak = 0; 
-                } else {
-                    fExtra.innerText = `Ratxa actual: ${streak}`;
-                }
-
-                if (!isBoss) activeQuestionBlock.active = false; 
-            } else {
-                playSound('WRONG');
-                score = Math.max(0, score - 50);
-                streak = 0;
-                
-                fIcon.innerText = "❌";
-                fTitle.innerText = "Incorrecte";
-                fTitle.className = "text-2xl font-bold mb-2 text-red-600";
-                fMsg.innerText = "-50 Punts";
-            }
             
-            updateHUD();
-            saveHighScore();
+            if (success) {
+                fTitle.innerText = "Bona passada!";
+                fTitle.className = "text-2xl font-bold mb-2 text-green-600";
+                fMsg.innerText = "+50 Punts";
+                fExtra.innerText = player.goldenBall ? "¡PILOTA D'OR ACTIVADA!" : "";
+            } else {
+                fTitle.innerText = "Falta!";
+                fTitle.className = "text-2xl font-bold mb-2 text-red-600";
+                fMsg.innerText = "-20 Punts";
+                fExtra.innerText = "";
+            }
 
-            fBtn.onclick = () => {
+            document.getElementById('btn-continue').onclick = () => {
                 fModal.classList.add('hidden');
                 document.getElementById('menu-overlay').classList.add('hidden');
-                
-                if (isBoss && isCorrect) {
-                    levelComplete(true); // Joc acabat
-                } else if (isBoss && !isCorrect) {
-                     player.dx = -20;
-                     player.dy = -10;
-                     gameState = 'PLAYING';
-                } else {
-                    gameState = 'PLAYING';
-                }
+                gameState = 'PLAYING';
             };
         }
 
-        function saveHighScore() {
-            if (score > highScore) {
-                highScore = score;
-                localStorage.setItem('mathAdventureHighScore', highScore);
-                document.getElementById('hud-highscore').innerText = highScore;
+        function startGoalAnimation() {
+            gameState = 'GOAL_ANIM';
+            goalAnim.active = true;
+            goalAnim.ballX = player.x + 30;
+            goalAnim.ballY = player.y + 40;
+            goalAnim.vx = 15; 
+            goalAnim.vy = -10; 
+            goalAnim.timer = 0;
+            playSound('KICK');
+            
+            document.getElementById('menu-overlay').classList.add('hidden');
+            
+            setTimeout(() => {
+                if (gameState === 'GOAL_ANIM') {
+                    levelComplete();
+                }
+            }, 3000);
+        }
+
+        function updateGoalAnim() {
+            goalAnim.ballX += goalAnim.vx;
+            goalAnim.ballY += goalAnim.vy;
+            goalAnim.vy += 0.5; 
+            goalAnim.timer++;
+
+            if (goalAnim.timer > 60) {
+                playSound('GOAL');
+                playSound('VICTORY');
+                goalAnim.active = false;
+                levelComplete();
             }
         }
 
-        function levelComplete(isFinal) {
+        function levelComplete() {
             gameState = 'END';
-            saveHighScore();
-            
             document.getElementById('menu-overlay').classList.remove('hidden');
             document.getElementById('end-screen').classList.remove('hidden');
             document.getElementById('end-score').innerText = score;
-            document.getElementById('end-coins').innerText = coinsCollected;
-            document.getElementById('end-highscore').innerText = highScore;
+            
+            if (window.saveScoreToFirebase) {
+                window.saveScoreToFirebase(score, playerName);
+            }
 
-            const title = document.getElementById('end-title');
             const btnNext = document.getElementById('btn-next-level');
-
-            if (isFinal) {
-                playSound('VICTORY');
-                title.innerText = "¡HAS GUANYAT EL JOC!";
-                title.className = "text-4xl text-purple-600 mb-4 font-bold animate-bounce";
-                btnNext.classList.add('hidden');
+            const title = document.getElementById('end-title');
+            const subtitle = document.getElementById('end-subtitle');
+            
+            if (currentLevel >= 3) {
+                title.innerText = "CAMPIÓ DE LLIGA!";
+                subtitle.innerText = "Has completat tots els nivells!";
+                btnNext.innerText = "TORNAR A JUGAR";
+                btnNext.onclick = () => location.reload();
             } else {
-                playSound('BOSS');
-                title.innerText = `Nivell ${currentLevel} Completat!`;
-                btnNext.classList.remove('hidden');
+                title.innerText = `Jornada ${currentLevel} Superada!`;
+                subtitle.innerText = "Has marcat al Porter Numèric!";
+                btnNext.innerText = "SEGÜENT JORNADA";
                 btnNext.onclick = () => {
                     currentLevel++;
                     document.getElementById('end-screen').classList.add('hidden');
@@ -931,25 +933,30 @@
 
         function updateHUD() {
             document.getElementById('hud-score').innerText = score;
-            document.getElementById('hud-coins').innerText = coinsCollected;
+            document.getElementById('hud-balls').innerText = ballsCollected;
             document.getElementById('hud-level').innerText = `${currentLevel}/3`;
-            
-            const shieldIcon = document.getElementById('hud-shield');
-            if (player.hasShield) shieldIcon.classList.remove('hidden');
-            else shieldIcon.classList.add('hidden');
         }
 
         function startLevel() {
             createLevel(currentLevel);
             player.reset();
+            spawnPoint = { x: 50, y: floorYPosition - 50 };
+            player.x = spawnPoint.x;
+            player.y = spawnPoint.y;
             gameState = 'PLAYING';
             updateHUD();
         }
 
         function startGame() {
             if (!selectedChar) return;
-            if (!audioCtx) audioCtx = new AudioContext();
+            
+            const nameInput = document.getElementById('player-name');
+            if (nameInput.value.trim() !== "") {
+                playerName = nameInput.value.trim().toUpperCase();
+            }
 
+            if (!audioCtx) audioCtx = new AudioContext();
+            
             document.getElementById('start-screen').classList.add('hidden');
             document.getElementById('menu-overlay').classList.add('hidden');
             document.getElementById('hud').classList.remove('hidden');
@@ -957,78 +964,98 @@
             if ('ontouchstart' in window || navigator.maxTouchPoints > 0) {
                 document.getElementById('mobile-controls').classList.remove('hidden');
             }
-
+            
             document.getElementById('hud-char-name').innerText = selectedChar;
-            score = 0;
-            coinsCollected = 0;
-            currentLevel = 1;
-            streak = 0;
+            score = 0; ballsCollected = 0; currentLevel = 1; streak = 0;
             startLevel();
             loop();
         }
 
-        /* --- LOOP PRINCIPAL --- */
-        function loop(timestamp) {
-            if (gameState === 'PLAYING') {
-                player.update();
-                enemies.forEach(e => e.update());
-                particles.forEach(p => p.update());
-                particles = particles.filter(p => p.life > 0);
+        function loop() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-                checkCollisions();
+            let targetCamX = player.x - canvas.width / 3;
+            if (targetCamX < 0) targetCamX = 0;
+            let levelW = (150 + (currentLevel * 50)) * 40;
+            if (targetCamX > levelW - canvas.width) targetCamX = levelW - canvas.width;
+            cameraOffsetX += (targetCamX - cameraOffsetX) * 0.1;
 
-                ctx.clearRect(0, 0, canvas.width, canvas.height);
+            ctx.save();
+            ctx.translate(-cameraOffsetX, 0);
 
-                // Càmera
-                let targetCamX = player.x - canvas.width / 3;
-                if (targetCamX < 0) targetCamX = 0;
-                // Clamp final càmera (aproximat basat en longitud nivell)
-                let levelW = (200 + (currentLevel * 50)) * 40;
-                if (targetCamX > levelW - canvas.width) targetCamX = levelW - canvas.width;
-                
-                cameraOffsetX += (targetCamX - cameraOffsetX) * 0.1;
+            // --- DIBUIXAR GESPA/TERRA A SOTA ---
+            ctx.fillStyle = '#4ade80'; // Verd gespa clar
+            ctx.fillRect(0, floorYPosition + 40, levelW + 1000, canvas.height - floorYPosition);
 
-                ctx.save();
-                ctx.translate(-cameraOffsetX, 0);
+            if (gameState === 'PLAYING' || gameState === 'GOAL_ANIM') {
+                if (gameState === 'PLAYING') {
+                    player.update();
+                    enemies.forEach(e => e.update());
+                    checkCollisions();
+                } else if (gameState === 'GOAL_ANIM') {
+                    updateGoalAnim();
+                }
 
-                // Optimització de dibuix
                 let renderBuffer = 100;
-                blocks.forEach(block => {
-                    if(block.x > cameraOffsetX - renderBuffer && block.x < cameraOffsetX + canvas.width + renderBuffer) {
-                        block.draw();
-                    }
+                blocks.forEach(b => {
+                    if (b.x > cameraOffsetX - renderBuffer && b.x < cameraOffsetX + canvas.width + renderBuffer) b.draw();
                 });
                 enemies.forEach(e => e.draw());
-                particles.forEach(p => p.draw());
+
+                if (boss && boss.active) {
+                    ctx.font = '80px Arial';
+                    ctx.fillText(SPRITES.GOALKEEPER, boss.x, boss.y + 80);
+                    ctx.font = '100px Arial';
+                    ctx.fillText(SPRITES.GOAL, boss.x + 80, boss.y + 80);
+                } else if (!boss.active && gameState === 'GOAL_ANIM') {
+                    ctx.font = '100px Arial';
+                    ctx.fillText(SPRITES.GOAL, boss.x + 80, boss.y + 80);
+                }
+
                 player.draw();
 
-                ctx.restore();
+                if (goalAnim.active) {
+                    ctx.font = '30px Arial';
+                    ctx.fillText(SPRITES.BALL, goalAnim.ballX, goalAnim.ballY);
+                }
             }
+
+            ctx.restore();
             requestAnimationFrame(loop);
         }
 
-        /* --- MENU EVENTS --- */
-        const btnGema = document.getElementById('select-gema');
+        window.addEventListener('keydown', e => {
+            if(gameState !== 'PLAYING') return;
+            if(e.key === 'ArrowRight') keys.right = true;
+            if(e.key === 'ArrowLeft') keys.left = true;
+            if(e.key === ' ' || e.key === 'ArrowUp') { keys.upPressed = true; e.preventDefault(); }
+        });
+        window.addEventListener('keyup', e => {
+            if(e.key === 'ArrowRight') keys.right = false;
+            if(e.key === 'ArrowLeft') keys.left = false;
+        });
+
+        const btnLluisa = document.getElementById('select-lluisa');
         const btnOscar = document.getElementById('select-oscar');
         const btnStart = document.getElementById('btn-start');
+        const nameInput = document.getElementById('player-name');
 
-        btnGema.onclick = () => {
-            selectedChar = 'GEMA';
-            btnGema.classList.add('border-pink-500', 'bg-green-200');
-            btnOscar.classList.remove('border-green-500', 'bg-green-200');
-            btnStart.disabled = false;
-            playSound('JUMP');
-        };
+        function checkStartReady() {
+            if (selectedChar) btnStart.disabled = false;
+        }
 
-        btnOscar.onclick = () => {
-            selectedChar = 'OSCAR';
-            btnOscar.classList.add('border-green-500', 'bg-green-200');
-            btnGema.classList.remove('border-pink-500', 'bg-green-200');
-            btnStart.disabled = false;
-            playSound('JUMP');
-        };
-
+        btnLluisa.onclick = () => { selectedChar = 'LLUISA'; btnLluisa.classList.add('border-blue-500'); btnOscar.classList.remove('border-green-400'); checkStartReady(); playSound('KICK'); };
+        btnOscar.onclick = () => { selectedChar = 'OSCAR'; btnOscar.classList.add('border-green-500'); btnLluisa.classList.remove('border-blue-400'); checkStartReady(); playSound('KICK'); };
         btnStart.onclick = startGame;
+
+        const addTouch = (id, k) => {
+            const b = document.getElementById(id);
+            b.addEventListener('touchstart', (e) => { e.preventDefault(); if(k==='up') keys.upPressed = true; else keys[k] = true; });
+            b.addEventListener('touchend', (e) => { e.preventDefault(); keys[k] = false; });
+            b.addEventListener('mousedown', () => { if(k==='up') keys.upPressed = true; else keys[k] = true; });
+            b.addEventListener('mouseup', () => keys[k] = false);
+        };
+        addTouch('btn-left', 'left'); addTouch('btn-right', 'right'); addTouch('btn-jump', 'up');
 
     </script>
 </body>
